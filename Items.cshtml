@@ -1,0 +1,81 @@
+@model System.Data.DataTable
+
+@{
+    ViewBag.Title = "Manage Items";
+}
+
+<h2><i class="bi bi-box-seam me-2"></i>Manage Items</h2>
+
+<!-- Search -->
+@using (Html.BeginForm("Items", "Admin", FormMethod.Get))
+{
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <input name="q"
+               placeholder="Search title or location"
+               class="form-control"
+               style="max-width:320px;" />
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Search
+        </button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-hash me-1"></i>ID</th>
+                <th><i class="bi bi-bookmark me-1"></i>Title</th>
+                <th><i class="bi bi-signpost me-1"></i>Type</th>
+                <th><i class="bi bi-geo-alt me-1"></i>Location</th>
+                <th><i class="bi bi-info-circle me-1"></i>Status</th>
+                <th><i class="bi bi-gear me-1"></i>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                <tr>
+                    <td><strong>#@r["ItemId"]</strong></td>
+                    <td>@r["Title"]</td>
+                    <td>
+                        <span class="badge @(Convert.ToString(r["ItemType"]) == "Lost" ? "bg-danger" : "bg-success")">
+                            @r["ItemType"]
+                        </span>
+                    </td>
+                    <td>
+                        <span class="text-muted">
+                            <i class="bi bi-geo-alt me-1"></i>@r["Location"]
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">@r["Status"]</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            @using (Html.BeginForm("CloseItem", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@(r["ItemId"])" />
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-lock me-1"></i>Close
+                                </button>
+                            }
+
+                            @using (Html.BeginForm("DeleteItem", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@(r["ItemId"])" />
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Are you sure?')">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

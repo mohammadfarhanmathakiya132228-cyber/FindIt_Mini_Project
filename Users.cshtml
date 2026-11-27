@@ -1,0 +1,68 @@
+@model System.Data.DataTable
+
+@{
+    ViewBag.Title = "Manage Users";
+}
+
+<h2><i class="bi bi-people me-2"></i>Users</h2>
+
+<div class="table-responsive mt-3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-person me-1"></i>Name</th>
+                <th><i class="bi bi-envelope me-1"></i>Email</th>
+                <th><i class="bi bi-shield me-1"></i>Role</th>
+                <th><i class="bi bi-toggle-on me-1"></i>Active</th>
+                <th><i class="bi bi-gear me-1"></i>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                <tr>
+                    <td><strong>@r["FullName"]</strong></td>
+                    <td>
+                        <span class="text-muted">@r["Email"]</span>
+                    </td>
+                    <td>
+                        <span class="badge @(Convert.ToString(r["Role"]) == "Admin" ? "bg-primary" : "bg-secondary")">
+                            @r["Role"]
+                        </span>
+                    </td>
+                    <td>
+                        @if (Convert.ToBoolean(r["IsActive"]))
+                        {
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle me-1"></i>Active
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle me-1"></i>Inactive
+                            </span>
+                        }
+                    </td>
+                    <td>
+                        @if (Convert.ToString(r["Role"]) == "Student")
+                        {
+                            using (Html.BeginForm("ToggleUser", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@(r["UserId"])" />
+                                <input type="hidden" name="active" value="@(!Convert.ToBoolean(r["IsActive"]))" />
+
+                                <button type="submit"
+                                        class="btn btn-sm @(Convert.ToBoolean(r["IsActive"]) ? "btn-outline-danger" : "btn-outline-success")">
+                                    <i class="bi @(Convert.ToBoolean(r["IsActive"]) ? "bi-toggle-off" : "bi-toggle-on") me-1"></i>
+                                    @(Convert.ToBoolean(r["IsActive"]) ? "Deactivate" : "Activate")
+                                </button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

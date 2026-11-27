@@ -1,0 +1,66 @@
+
+@model FindIt.Models.DashboardViewModel
+
+@{
+    ViewBag.Title = "Student Dashboard";
+}
+
+<h2 class="mb-1">
+    <i class="bi bi-speedometer2 me-2"></i>Student Dashboard
+</h2>
+
+<p class="text-muted mb-4">
+    <i class="bi bi-person-circle me-1"></i>Welcome, <strong>@Session["Name"]</strong>
+</p>
+
+<!-- ═══ Stats Grid ═══ -->
+<div class="row g-3">
+
+    @{
+        var stats = new[] {
+            new[] { "bi-exclamation-circle text-danger", "Lost Listings", Model.LostCount.ToString() },
+            new[] { "bi-check-circle text-success", "Found Listings", Model.FoundCount.ToString() },
+            new[] { "bi-file-earmark-text", "My Reports", Model.MyReports.ToString() },
+            new[] { "bi-hourglass-split text-warning", "Pending Claims", Model.PendingClaims.ToString() },
+            new[] { "bi-patch-check text-success", "Approved Claims", Model.ApprovedClaims.ToString() }
+        };
+    }
+
+    @foreach (var x in stats)
+    {
+        <div class="col-sm-6 col-lg">
+            <div class="stat-card">
+                <small>
+                    <i class="bi @x[0] me-1"></i>@x[1]
+                </small>
+                <h2>@x[2]</h2>
+            </div>
+        </div>
+    }
+
+</div>
+
+<!-- ═══ Quick Actions ═══ -->
+<div class="mt-4 d-flex flex-wrap gap-2">
+
+    <a class="btn btn-primary" href="/Item/Create?type=Lost">
+        <i class="bi bi-plus-circle me-1"></i>Report Lost
+    </a>
+
+    <a class="btn btn-success" href="/Item/Create?type=Found">
+        <i class="bi bi-plus-circle me-1"></i>Report Found
+    </a>
+
+    <a class="btn btn-outline-primary" href="/Item">
+        <i class="bi bi-grid-3x3-gap me-1"></i>Browse Items
+    </a>
+
+    <a class="btn btn-outline-primary" href="/Student/MyReports">
+        <i class="bi bi-file-earmark-text me-1"></i>My Reports
+    </a>
+
+    <a class="btn btn-outline-primary" href="/Claim/Mine">
+        <i class="bi bi-clipboard-check me-1"></i>My Claims
+    </a>
+
+</div>

@@ -1,0 +1,116 @@
+
+@model IEnumerable<FindIt.Models.Item>
+
+@{
+    ViewBag.Title = "Browse Listings";
+}
+
+<h2><i class="bi bi-grid-3x3-gap me-2"></i>Browse Listings</h2>
+
+<!-- ═══ Search / Filter Bar ═══ -->
+@using (Html.BeginForm("Index", "Item", FormMethod.Get))
+{
+    <div class="form-card mb-4">
+        <div class="row g-2">
+
+            <div class="col-md-4">
+                <label><i class="bi bi-search me-1"></i>Search</label>
+                <input name="q"
+                       value="@ViewBag.Q"
+                       class="form-control"
+                       placeholder="Search title or description" />
+            </div>
+
+            <div class="col-md-2">
+                <label><i class="bi bi-funnel me-1"></i>Type</label>
+                <select name="type" class="form-select">
+                    <option value="">Lost &amp; Found</option>
+                    <option value="Lost">Lost</option>
+                    <option value="Found">Found</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label><i class="bi bi-tag me-1"></i>Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All categories</option>
+                    @foreach (var c in new[] { "Electronics", "Books", "ID/Card", "Keys", "Clothing", "Accessories", "Other" })
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label><i class="bi bi-geo-alt me-1"></i>Location</label>
+                <input name="location"
+                       value="@ViewBag.Location"
+                       class="form-control"
+                       placeholder="Location" />
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
+
+<!-- ═══ Results Grid ═══ -->
+<div class="row g-3">
+    @foreach (var i in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="listing-card">
+
+                @if (!string.IsNullOrEmpty(i.ImagePath))
+                {
+                    <div style="overflow:hidden;">
+                        <img class="listing-img"
+                             src="@Url.Content(i.ImagePath)"
+                             alt="@i.Title" />
+                    </div>
+                }
+                else
+                {
+                    <div class="listing-img placeholder">
+                        <i class="bi bi-image" style="font-size:2rem;opacity:.5;"></i>
+                    </div>
+                }
+
+                <div class="p-3">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge @(i.ItemType == "Lost" ? "bg-danger" : "bg-success")">
+                            <i class="bi @(i.ItemType == "Lost" ? "bi-exclamation-circle" : "bi-check-circle") me-1"></i>
+                            @i.ItemType
+                        </span>
+                        <small class="text-muted">
+                            <i class="bi bi-tag me-1"></i>@i.Category
+                        </small>
+                    </div>
+
+                    <h5 class="mt-1 mb-1">@i.Title</h5>
+
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-geo-alt me-1"></i>@i.Location
+                    </p>
+
+                    <p class="mb-3">
+                        @(i.Description.Length > 100
+                            ? i.Description.Substring(0, 100) + "…"
+                            : i.Description)
+                    </p>
+
+                    <a class="btn btn-outline-primary btn-sm"
+                       href="/Item/Details/@i.ItemId">
+                        <i class="bi bi-eye me-1"></i>View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>

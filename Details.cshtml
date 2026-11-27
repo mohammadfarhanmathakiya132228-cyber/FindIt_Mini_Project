@@ -1,0 +1,71 @@
+
+@model FindIt.Models.Item
+
+@{
+    ViewBag.Title = "Item Details";
+}
+
+<div class="row g-4">
+
+    <!-- Image Column -->
+    <div class="col-lg-6">
+        @if (Model.ImagePath != null)
+        {
+            <img class="img-fluid rounded-4 w-100"
+                 src="@Url.Content(Model.ImagePath)"
+                 alt="@Model.Title"
+                 style="max-height:450px; object-fit:cover;" />
+        }
+        else
+        {
+            <div class="listing-img placeholder rounded-4 d-flex align-items-center justify-content-center"
+                 style="height:350px;">
+                <i class="bi bi-image" style="font-size:3rem;opacity:.4;"></i>
+            </div>
+        }
+    </div>
+
+    <!-- Details Column -->
+    <div class="col-lg-6">
+        <span class="badge @(Model.ItemType == "Lost" ? "bg-danger" : "bg-success") mb-3"
+              style="font-size:.85rem;">
+            <i class="bi @(Model.ItemType == "Lost" ? "bi-exclamation-circle" : "bi-check-circle") me-1"></i>
+            @Model.ItemType
+        </span>
+
+        <h2 class="mb-3">@Model.Title</h2>
+
+        <p style="font-size:1.05rem;line-height:1.75;">
+            @Model.Description
+        </p>
+
+        <dl>
+            <dt><i class="bi bi-tag me-1"></i>Category</dt>
+            <dd>@Model.Category</dd>
+
+            <dt><i class="bi bi-geo-alt me-1"></i>Location</dt>
+            <dd>@Model.Location</dd>
+
+            <dt><i class="bi bi-calendar3 me-1"></i>Date</dt>
+            <dd>@Model.DateOfIncident.ToShortDateString()</dd>
+
+            <dt><i class="bi bi-person me-1"></i>Reported by</dt>
+            <dd>@Model.ReporterName</dd>
+        </dl>
+
+        @if (Session["Role"] as string == "Student"
+            && Model.UserId != (Session["UserId"] == null ? 0 : (int)Session["UserId"])
+            && Model.Status == "Open")
+        {
+            <a class="btn btn-primary mt-2"
+               href="/Claim/Create?itemId=@Model.ItemId">
+                <i class="bi bi-hand-index me-1"></i>Submit Claim
+            </a>
+        }
+
+        <a class="btn btn-outline-primary mt-2 ms-2" href="/Item">
+            <i class="bi bi-arrow-left me-1"></i>Back to Listings
+        </a>
+    </div>
+
+</div>

@@ -1,0 +1,44 @@
+@model IEnumerable<FindIt.Models.Claim>
+
+@{
+    ViewBag.Title = "My Claims";
+}
+
+<h2><i class="bi bi-clipboard-check me-2"></i>My Claims</h2>
+
+<div class="table-responsive mt-3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-bookmark me-1"></i>Item</th>
+                <th><i class="bi bi-text-paragraph me-1"></i>Details</th>
+                <th><i class="bi bi-info-circle me-1"></i>Status</th>
+                <th><i class="bi bi-chat-square-text me-1"></i>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><strong>@c.ItemTitle</strong></td>
+                    <td>@c.ClaimDescription</td>
+                    <td>
+                        @{
+                            var statusClass = c.ClaimStatus == "Approved" ? "bg-success"
+                                            : c.ClaimStatus == "Rejected" ? "bg-danger"
+                                            : "bg-warning";
+                        }
+                        <span class="badge @statusClass">
+                            @c.ClaimStatus
+                        </span>
+                    </td>
+                    <td>
+                        <span class="text-muted">
+                            @(string.IsNullOrEmpty(c.AdminRemarks) ? "—" : c.AdminRemarks)
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

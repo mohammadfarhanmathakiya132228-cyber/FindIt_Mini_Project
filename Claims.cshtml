@@ -1,0 +1,79 @@
+@model System.Data.DataTable
+
+@{
+    ViewBag.Title = "Manage Claims";
+}
+
+<h2><i class="bi bi-clipboard-data me-2"></i>Claim Requests</h2>
+
+<div class="table-responsive mt-3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-hash me-1"></i>Claim</th>
+                <th><i class="bi bi-bookmark me-1"></i>Item</th>
+                <th><i class="bi bi-person me-1"></i>Claimer</th>
+                <th><i class="bi bi-text-paragraph me-1"></i>Description</th>
+                <th><i class="bi bi-info-circle me-1"></i>Status</th>
+                <th><i class="bi bi-gear me-1"></i>Decision</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow r in Model.Rows)
+            {
+                <tr>
+                    <td><strong>#@r["ClaimId"]</strong></td>
+                    <td>@r["Title"]</td>
+                    <td>@r["Claimer"]</td>
+                    <td>
+                        <span class="text-muted">
+                            @r["ClaimDescription"]
+                        </span>
+                    </td>
+                    <td>
+                        @{
+                            var claimStatus = Convert.ToString(r["ClaimStatus"]);
+                            var claimBadge = claimStatus == "Approved" ? "bg-success"
+                                           : claimStatus == "Rejected" ? "bg-danger"
+                                           : "bg-warning";
+                        }
+                        <span class="badge @claimBadge">@claimStatus</span>
+                    </td>
+                    <td>
+                        @if (claimStatus == "Pending")
+                        {
+                            <div class="d-flex flex-column gap-1">
+                                @using (Html.BeginForm("Decide", "Admin", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@(r["ClaimId"])" />
+                                    <input type="hidden" name="approve" value="true" />
+
+                                    <input name="remarks"
+                                           placeholder="Admin remarks"
+                                           class="form-control form-control-sm mb-1" />
+
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                    </button>
+                                }
+
+                                @using (Html.BeginForm("Decide", "Admin", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@(r["ClaimId"])" />
+                                    <input type="hidden" name="approve" value="false" />
+                                    <input type="hidden" name="remarks" value="Rejected by administrator" />
+
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
